@@ -4,7 +4,7 @@ An optional companion to Inbox Reader. This is a separate Worker, OAuth client c
 
 ## How approval works
 
-Set **Mail Sender → Permissions → Always ask** in ChatGPT before connecting. Check the recipient and complete text before approving each call. This is a ChatGPT control. A valid sender access token can submit a message directly and must be protected as a sending credential. Keep any administrative Cloudflare connection separate from routine mail use. Source edits do not deploy automatically.
+Set **Mail Sender → Permissions → Always ask** in ChatGPT immediately after connecting, before the first send. Check the recipient and complete text before approving each call. This is a ChatGPT control. A valid sender access token can submit a message directly and must be protected as a sending credential. Keep any administrative Cloudflare connection separate from routine mail use. Source edits do not deploy automatically.
 
 ## Install independently
 
@@ -12,7 +12,7 @@ Set **Mail Sender → Permissions → Always ask** in ChatGPT before connecting.
 2. Create a dedicated KV namespace for sender OAuth only. Copy `wrangler.sender.example.jsonc` to the ignored `wrangler.sender.jsonc`. Set its namespace ID and give this Worker a different name from Inbox Reader. Keep the SQLite Durable Object binding and migration. Put the exact Worker hostname without a scheme or path in `.sender-host`, for example `mail-sender.your-subdomain.workers.dev`.
 3. From the repository root, run `npm run build:sender` and `npx wrangler deploy --config wrangler.sender.jsonc --dry-run`. Review the account, hostname and bindings. Publish only the sender with `npm run deploy:sender`. OAuth discovery works before credentials are configured. Real connections are blocked until setup is complete.
 4. Set `SMTP_USER` to the full primary mailbox address on this Worker. Create a separate [SMTP-only Purelymail app password](https://support.purelymail.com/support/solutions/articles/159000412945-how-to-create-and-scope-app-passwords-imap-smtp-only-dav-). Deselect all the other permissions and save. Use the Cloudflare dashboard to set `SMTP_PASSWORD` as a secret with this 20-letter app password. For `SENDER_KEY`, create a second secret with a unique 40-character random alphanumeric value from your password manager. Store both privately. Never reuse a reader key or primary email password.
-5. Add a custom MCP plugin named Mail Sender using the sender HTTPS address with `/mcp` appended. Use OAuth, ChatGPT's discovered client metadata and the `mail:send` scope. Select **Always ask** for this plugin. Verify the hostname and enter only the sender key in the approval page. The Worker authenticates to Purelymail over TLS on port 465 before granting access. This check never submits mail.
+5. Add a custom MCP plugin named Mail Sender using the sender HTTPS address with `/mcp` appended. Use OAuth, ChatGPT's discovered client metadata and the `mail:send` scope. Verify the hostname and enter only the sender key in the approval page. The Worker authenticates to Purelymail over TLS on port 465 before granting access. This check never submits mail. Once connected, set **Always ask** on this plugin before using it.
 6. For an optional first live test, ask for one short message addressed to yourself. Verify that ChatGPT asks you to approve the call. If it does not, disconnect and review your app permissions.
 
 ## Limits and recovery

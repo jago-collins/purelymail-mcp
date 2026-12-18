@@ -57,7 +57,7 @@ export function createSender(origin,dial){
     verify:env=>verifyLogin(dial,host,env.SMTP_USER,env.SMTP_PASSWORD.replace(/ /g,'')),
     keyName:'Sender key',heading:'Allow ChatGPT to send email?',
     caption:'MAIL SENDER &nbsp; / &nbsp; SEND ONLY',approval:'Allow sending',
-    description:'will be able to send plain-text email from your Purelymail mailbox for up to 30 days. It cannot read or delete mail. Set Mail Sender to Always ask in ChatGPT before connecting. ChatGPT controls the approval prompt. A valid access token can send immediately. Connecting tests the SMTP login without sending a message.',
+    description:'will be able to send plain-text email from your Purelymail mailbox for up to 30 days. It cannot read or delete mail. Immediately after connecting, set Mail Sender to Always ask in ChatGPT before sending anything. ChatGPT controls the approval prompt. A valid access token can send immediately. Connecting tests the SMTP login without sending a message.',
     home:()=>new Response('Mail Sender. Connect through ChatGPT using OAuth at /mcp.',{headers:{'Content-Type':'text/plain; charset=utf-8'}}),
     handleMcp:(r,env)=>dispatch(r,env,dial,{serverName:'mail-sender',tools,instructions,execute})
   });
