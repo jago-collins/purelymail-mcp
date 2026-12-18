@@ -1,0 +1,38 @@
+{
+  "name": "mail-sender",
+  "main": "dist-sender/mail-sender.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": [
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "observability": {
+    "enabled": false
+  },
+  "logpush": false,
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "REPLACE_WITH_SEPARATE_SENDER_KV_ID"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SEND_GUARD",
+        "class_name": "SendGuard"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "SendGuard"
+      ]
+    }
+  ]
+}

@@ -4,7 +4,11 @@ A single-user Cloudflare Worker for on-demand, read-only access to a Purelymail 
 
 This is independent software. You host your own instance and bring your own mailbox. It does not forward mail, import an archive or monitor incoming messages.
 
-## Tools
+## Optional sending
+
+[Mail Sender](sender/README.md) is a separate send-only MCP plugin with its own credentials and ChatGPT approval setting. The reader below stays read-only.
+
+## Reader tools
 
 | Tool | Input | Result |
 | --- | --- | --- |
@@ -34,8 +38,8 @@ The suite uses a simulated IMAP server, disposable keys and local Cloudflare sto
 | File | Review here |
 | --- | --- |
 | [worker.mjs](worker.mjs) | Fixed IMAP destination and TLS |
-| [oauth.mjs](oauth.mjs) | OAuth client and callback, approval form, token and scope checks |
-| [mcp.mjs](mcp.mjs) | The three allowed tools, their arguments and the response format |
+| [oauth.mjs](oauth.mjs) and [oauth-core.mjs](oauth-core.mjs) | OAuth client and callback, approval form, token and scope checks |
+| [mcp.mjs](mcp.mjs) and [rpc.mjs](rpc.mjs) | The three allowed tools, their arguments and the response format |
 | [reader.mjs](reader.mjs) | IMAP commands, MIME parsing, browser and JSON endpoints |
 | [query.mjs](query.mjs) | Parsing and compiling the search language |
 | [build.mjs](build.mjs) | Pinning the production hostname at build time |

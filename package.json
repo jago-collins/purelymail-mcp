@@ -5,8 +5,10 @@
   "main": "worker.mjs",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs --test && node --test test.mjs oauth.test.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "test": "node build.mjs --test && node sender/build.mjs --test && node --test test.mjs oauth.test.mjs sender/*.test.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "build:sender": "node sender/build.mjs",
+    "deploy:sender": "npm run build:sender && wrangler deploy --config wrangler.sender.jsonc"
   },
   "keywords": [],
   "author": "",

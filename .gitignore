@@ -18,3 +18,8 @@ wrangler.toml
 .DS_Store
 .reader-host
 dist/
+
+.sender-host
+sender-test.js
+dist-sender/
+wrangler.sender.jsonc
