@@ -62,10 +62,10 @@ const checkKey=async(env,candidate)=>{
   const a=await mac(env.CALENDAR_KEY,'verify:'+candidate), b=await mac(env.CALENDAR_KEY,'verify:'+env.CALENDAR_KEY);
   return crypto.subtle.timingSafeEqual(a,b);
 };
-const grantBinding=env=>digest(env.CALENDAR_KEY,JSON.stringify(['dav-v1',env.DAV_USER,env.DAV_PASSWORD,env.EVENT_URL,env.TASK_URL]));
+const grantBinding=env=>digest(env.CALENDAR_KEY,JSON.stringify(['dav-v1',env.DAV_USER,env.DAV_PASSWORD,env.EVENT_URL]));
 export default createOAuthWorker('https://calendar-mcp.quiet-firth-17f5c9.workers.dev',fetch,{
   scope,checkKey,grantBinding,discoverBeforeSetup:true,
-  ready(env){try{return env.DAV_USER&&env.DAV_PASSWORD&&/^[!-~]{32,128}$/.test(env.CALENDAR_KEY||'')&&collection(env,'event')&&collection(env,'task')}catch{return false}},
+  ready(env){try{return env.DAV_USER&&env.DAV_PASSWORD&&/^[!-~]{32,128}$/.test(env.CALENDAR_KEY||'')&&collection(env)}catch{return false}},
   name:'Purelymail Calendar',keyName:'Calendar key',heading:'Connect your calendar and tasks?',
   description:'can read, create and edit private calendar items and tasks for up to 30 days. No invitation sending or deletion.',
   caption:'CALENDAR &amp; TASKS',approval:'Allow access',home:()=>new Response('Purelymail Calendar MCP'),

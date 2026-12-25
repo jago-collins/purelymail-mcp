@@ -11,7 +11,7 @@ const keys='https://chatgpt.com/oauth/jwks.json';
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const generate=()=>randomBytes(32).toString('base64url');
 const auth={client_id:client,redirect_uri:redirect,resource,response_type:'code',scope:'calendar:manage offline_access',code_challenge_method:'S256'};
-const bindings={CALENDAR_KEY:generate(),DAV_USER:'test@example.invalid',EVENT_URL:'https://purelymail.com/webdav/1/caldav/Cal/',TASK_URL:'https://purelymail.com/webdav/1/caldav/Tasks/',DAV_PASSWORD:'aaaa bbbb cccc dddd eeee'};
+const bindings={CALENDAR_KEY:generate(),DAV_USER:'test@example.invalid',EVENT_URL:'https://purelymail.com/webdav/1/caldav/Cal/',DAV_PASSWORD:'aaaa bbbb cccc dddd eeee'};
 const bundle=readFileSync('dist/calendar.js','utf8');
 let content,href,version=0
 const calls=[];
@@ -19,7 +19,7 @@ const settings=(bind=bindings)=>convertV4MiniflareOptions({cf:false,workers:[{
   name:'fake',modules:true,script:bundle,compatibilityDate:'2026-08-01',
   compatibilityFlags:['global_fetch_strictly_public'],kvNamespaces:['OAUTH_KV'],bindings:bind,
   outboundService:async req=>{
-    if(req.url.startsWith(bindings.TASK_URL)){
+    if(req.url.startsWith(bindings.EVENT_URL)){
       const etag='"'+version+'"'
       if(req.method==='PUT'){
         if(version?req.headers.get('If-Match')!==etag:req.headers.get('If-None-Match')!=='*')return new Response(null,{status:412})
@@ -142,7 +142,7 @@ test('conditional PUT race, redirects, hostile ids and concurrent changes',async
   const edit={kind:'task',id:'task.ics',etag:'"v1"',fields:{title:'Edited'}}
   let puts=0
   const server=async(url,init)=>{
-    assert.equal(url,bindings.TASK_URL+'task.ics')
+    assert.equal(url,bindings.EVENT_URL+'task.ics')
     assert.equal(init.redirect,'manual')
     if(init.method==='GET')return new globalThis.Response(raw,{headers:{etag:'"v1"'}})
     assert.equal(init.headers['If-Match'],'"v1"')
@@ -154,4 +154,15 @@ test('conditional PUT race, redirects, hostile ids and concurrent changes',async
     await assert.rejects(run('edit_item',{...edit,id},bindings,server),/Invalid resource/)
   }
   assert.equal(puts,1)
+})
+test('one collection uses separate DAV component filters',async()=>{
+  for(const [kind,type] of [['event','VEVENT'],['task','VTODO']]){
+    const result=await run('list_items',{kind},bindings,async(url,init)=>{
+      assert.equal(url,bindings.EVENT_URL)
+      assert.equal(init.method,'REPORT')
+      assert.ok(init.body.includes('name="'+type+'"'))
+      return new globalThis.Response('<d:multistatus xmlns:d="DAV:"/>',{status:207})
+    })
+    assert.deepEqual(result.items,[])
+  }
 })

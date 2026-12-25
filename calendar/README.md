@@ -6,7 +6,7 @@ This separate Worker shares ../oauth-core.mjs and ../rpc.mjs with the mail servi
 
 Use private, unshared collections. Anyone with access to a shared or subscribed collection may see edits. Keep Cloudflare administration separate from routine assistant access.
 
-In the calendar Worker settings, add five encrypted secrets. DAV_USER is the full mailbox address. DAV_PASSWORD is a dedicated Purelymail app password scoped to DAV with write access. EVENT_URL and TASK_URL are the exact HTTPS collection URLs from the task board, ending in a slash. CALENDAR_KEY is an independent random 40-character alphanumeric secret saved in your password manager. Rotating any value invalidates access.
+In the calendar Worker settings, configure four bindings. DAV_USER is the full mailbox address. DAV_PASSWORD is a dedicated Purelymail app password scoped to DAV with write access. EVENT_URL is the shared HTTPS collection URL for events and tasks, ending in a slash. CALENDAR_KEY is an independent random 40-character alphanumeric secret saved in your password manager. Keep DAV_PASSWORD and CALENDAR_KEY encrypted. DAV_USER and EVENT_URL can also be encrypted for privacy. Rotating any value invalidates access.
 
 Connect a ChatGPT custom MCP plugin to the deployed origin plus /mcp with OAuth and calendar:manage. Enter the calendar key only on the Worker consent page. ChatGPT manages action permissions independently. If available, enable automatic actions only for this dedicated private plugin. Never put keys in conversation, source, plaintext Worker variables or logs.
 

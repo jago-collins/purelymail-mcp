@@ -2,8 +2,8 @@ import {XMLParser} from 'fast-xml-parser'
 import {boundedBody} from '../rpc.mjs'
 import {calendar,instant,Failure,requireThat} from './ical.mjs'
 const xml=new XMLParser({removeNSPrefix:true,parseTagValue:false,trimValues:false,isArray:k=>['response','propstat'].includes(k)})
-export function collection(env,kind){
-  const base=new URL(kind==='task'?env.TASK_URL:env.EVENT_URL)
+export function collection(env){
+  const base=new URL(env.EVENT_URL)
   requireThat(base.origin==='https://purelymail.com'&&!base.username&&!base.password&&!base.search&&!base.hash&&
     /^\/webdav\/[^/\\%]+\/caldav\/[^/\\%]+\/$/.test(decodeURIComponent(base.pathname)))
   return base.href
@@ -16,7 +16,7 @@ const strong=s=>typeof s==='string'&&/^"[^"\r\n]+"$/.test(s)
 const utc=s=>new Date(instant(s.length===10?s+'T00:00':s)).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z'
 export async function run(name,a,env,send=fetch){
   const {kind,id,etag}=a
-  const base=collection(env,kind)
+  const base=collection(env)
   const auth=btoa(String.fromCharCode(...new TextEncoder().encode(env.DAV_USER+':'+env.DAV_PASSWORD)))
   async function call(url,method,headers={},body){
     const r=await send(url,{method,redirect:'manual',headers:{Authorization:'Basic '+auth,...headers},body})
