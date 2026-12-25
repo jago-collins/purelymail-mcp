@@ -14,7 +14,7 @@ Start by listing one event and one task without writes. Then test a uniquely nam
 
 ## Behavior
 
-- list_items returns compact pages of matching resources. Search by text, exact category or London time range. Inspect skipped and nextOffset. The 4 MiB REPORT cap applies before pagination. Narrow the date range for large collections.
+- list_items returns compact pages of matching resources. Search by text, exact category or London time range. Inspect skipped and nextOffset. London date filtering runs locally because Purelymail can omit series from date queries. The 4 MiB REPORT cap applies to each component type before filtering and pagination. Series expansion stops after 4096 occurrences and counts unresolved series as skipped.
 - get_item returns notes and the current quoted ETag. edit_item checks the supplied version against GET and sends If-Match on PUT. Re-read and reassess on conflicts. Preserve unrelated categories when replacing tags. This Week is independent of due dates.
 - create_item uses If-None-Match *. Supply a fresh UUID requestId to retry safely after network uncertainty. Look up that UUID with the .ics suffix before retrying.
 - Dates use YYYY-MM-DD. Event ends are exclusive. Timed input uses Europe/London local wall time with modern UK rules. Ambiguous and nonexistent times are rejected. Untouched properties, time zones and nested components are retained with normalized line folding.

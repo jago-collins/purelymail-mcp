@@ -1,7 +1,8 @@
+import {rangeFilter} from './range.mjs'
 import {XMLParser} from 'fast-xml-parser'
 import {boundedBody} from '../rpc.mjs'
-import {calendar,instant,Failure,requireThat} from './ical.mjs'
-const xml=new XMLParser({removeNSPrefix:true,parseTagValue:false,trimValues:false,isArray:k=>['response','propstat'].includes(k)})
+import {calendar,Failure,requireThat} from './ical.mjs'
+const xml=new XMLParser({htmlEntities:true,removeNSPrefix:true,parseTagValue:false,trimValues:false,isArray:k=>['response','propstat'].includes(k)})
 export function collection(env){
   const base=new URL(env.EVENT_URL)
   requireThat(base.origin==='https://purelymail.com'&&!base.username&&!base.password&&!base.search&&!base.hash&&
@@ -13,7 +14,6 @@ function member(base,id){
   return base+id
 }
 const strong=s=>typeof s==='string'&&/^"[^"\r\n]+"$/.test(s)
-const utc=s=>new Date(instant(s.length===10?s+'T00:00':s)).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z'
 export async function run(name,a,env,send=fetch){
   const {kind,id,etag}=a
   const base=collection(env)
@@ -24,10 +24,9 @@ export async function run(name,a,env,send=fetch){
     return r
   }
   if(name==='list_items'){
-    if(a.from&&a.until)requireThat(utc(a.from)<utc(a.until),'Invalid time range')
+    const matches=rangeFilter(a)
     const type=kind==='task'?'VTODO':'VEVENT'
-    const range=a.from||a.until?'<c:time-range'+(a.from?' start="'+utc(a.from)+'"':'')+(a.until?' end="'+utc(a.until)+'"':'')+'/>':''
-    const body='<c:calendar-query xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:"><d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="'+type+'">'+range+'</c:comp-filter></c:comp-filter></c:filter></c:calendar-query>'
+    const body='<c:calendar-query xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:"><d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="'+type+'"/></c:comp-filter></c:filter></c:calendar-query>'
     const res=await call(base,'REPORT',{Depth:'1','Content-Type':'application/xml; charset=utf-8'},body)
     requireThat(res.status===207)
     const data=await boundedBody(res,4*1024*1024)
@@ -46,6 +45,7 @@ export async function run(name,a,env,send=fetch){
         if(a.query&&![info.title,notes,info.location,...info.categories].some(s=>s.toLowerCase().includes(a.query.toLowerCase())))continue
         if(a.category&&!info.categories.some(t=>t.trim().toLowerCase()===a.category.toLowerCase()))continue
         if(a.openOnly&&['COMPLETED','CANCELLED'].includes(info.status))continue
+        if(!matches(info,props['calendar-data']))continue
         items.push({id,etag:props.getetag,...info})
       }catch{skipped++}
     }

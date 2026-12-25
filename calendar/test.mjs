@@ -166,3 +166,20 @@ test('one collection uses separate DAV component filters',async()=>{
     assert.deepEqual(result.items,[])
   }
 })
+test('Purelymail numeric carriage returns and escaped text',async()=>{
+  const data=calendar('task').edit({title:'Wash & dry',notes:'Synthetic'})
+    .replace('&','&amp;').replaceAll('\r','&#xd;')
+  const xml='<multistatus><response><href>'+bindings.EVENT_URL+'a.ics</href><propstat><status>HTTP/1.1 200 OK</status><prop><calendar-data>'+data+'</calendar-data></prop></propstat></response></multistatus>'
+  const result=await run('list_items',{kind:'task',query:'wash & dry'},bindings,async()=>new globalThis.Response(xml,{status:207}))
+  assert.equal(result.skipped,0)
+  assert.equal(result.items[0].title,'Wash & dry')
+})
+import {rangeFilter} from './range.mjs'
+test('date windows across later occurrences, exclusions, due dates and London DST',()=>{
+ const raw=calendar('event').edit({title:'Series',start:'2027-03-21T11:00',end:'2027-03-21T12:00',recurrence:'WEEKLY;COUNT=2'})
+ const matches=(from,until,data=raw)=>rangeFilter({kind:'event',from,until})(calendar('event',data).info,data)
+ assert.ok(matches('2027-03-28T11:30','2027-03-29'))
+ assert.ok(!matches('2027-03-28T12:00','2027-04-06'))
+ assert.ok(!matches('2027-03-28','2027-03-29',raw.replace('END:VEVENT','EXDATE;TZID=Europe/London:20270328T110000\r\nEND:VEVENT')))
+ assert.ok(rangeFilter({kind:'task',from:'2034-07-01',until:'2034-07-06'})({end:'2034-07-05'},''))
+})
