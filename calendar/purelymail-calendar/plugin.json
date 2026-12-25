@@ -1,0 +1,17 @@
+{
+  "$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name":"purelymail-calendar",
+  "version":"1.0.0",
+  "description":"Search, create and edit Purelymail events and tasks. Manage reminders, recurrence and categories. This Week is a category independent of due dates.",
+  "author":{"name":"Jago Collins"},
+  "extensions":{"com.openai":{"interface":{
+    "displayName":"Purelymail Calendar",
+    "shortDescription":"Manage events and tasks",
+    "longDescription":"Find events and tasks, schedule appointments in London time, manage reminders and tags, and complete tasks. Invitation sending and deletion are disabled.",
+    "category":"Productivity",
+    "developerName":"Jago Collins",
+    "logo":"./assets/calendar.svg",
+    "composerIcon":"./assets/calendar.svg",
+    "defaultPrompt":"Show my open tasks tagged This Week, including those without a due date."
+  }}}
+}
