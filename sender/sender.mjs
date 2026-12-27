@@ -37,15 +37,21 @@ export function createSender(origin,dial){
   const host=new URL(origin).hostname;
   async function execute(params,env){
     if(params.name!=='send_mail')return null;
-    let mail;
+    let mail,guard,claim;
     try{mail=validate(params.arguments)}catch{return fail('Not sent. Check the single recipient address, subject and plain-text body.')}
     try{
       const key=await digest(env.SENDER_KEY,JSON.stringify(['dedup-v1',env.SMTP_USER,mail]));
-      const guard=env.SEND_GUARD.getByName(key);
-      if(!await guard.claim())return fail('Duplicate blocked. An identical submission was attempted in the last ten minutes. Do not retry automatically.');
+      guard=env.SEND_GUARD.getByName(key);
+      claim=await guard.claim();
+      if(!claim)return fail('Duplicate blocked. An identical submission was attempted in the last ten minutes. Do not retry automatically.');
     }catch{return fail('Not sent. Duplicate protection was unavailable.')}
     try{
       const result=await submit(dial,host,env.SMTP_USER,env.SMTP_PASSWORD.replace(/ /g,''),mail);
+      if(result.status==='failed'||result.status==='rejected'){
+        try{await guard.release(claim)}catch{
+          return fail('Not sent. Duplicate protection could not be cleared. Wait ten minutes before retrying.');
+        }
+      }
       if(result.status==='accepted')return {content:[{type:'text',text:JSON.stringify({...result,to:mail.to})}]};
       if(result.status==='rejected')return fail('Purelymail rejected the message. No acceptance was recorded.');
       if(result.status==='failed')return fail('Not sent. Submission failed before the message body. Check the SMTP-only app password and address.');
