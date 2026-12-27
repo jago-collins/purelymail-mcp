@@ -10,7 +10,13 @@ export class SendGuard extends DurableObject {
       const until=now+10*60*1000;
       await storage.setAlarm(until);
       await storage.put('until',until);
-      return true;
+      return until;
+    });
+  }
+  async release(until){
+    return this.ctx.blockConcurrencyWhile(async()=>{
+      const storage=this.ctx.storage;
+      if(until && await storage.get('until')===until)await storage.delete('until');
     });
   }
   async alarm(){
